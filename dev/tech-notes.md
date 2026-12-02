@@ -652,7 +652,7 @@ plugins: {
 - 換量度前，先拿既有紀錄的「修正前／修正後」數值重算一次，確認新量度仍能把兩組分開。
 - 網紅 blue/purple（及其餘 6 份的非相鄰撞色）原列豁免；2026-11-01 Sprint_end_palette_system M2 已用 D.11 產生器換色，PAL 豁免全數移除（各份舊→新值見 `Skill/ARCHIVE.md`「配色修正」行）。
 
-來源：`dev/Sprint_end_skill_hardening.md` M2 偏離紀錄（2.7）；`Skill/ARCHIVE.md` 配色驗證紀錄。
+來源：`dev/Sprint_end_skill_hardening.md` M2 偏離紀錄（2.7）；`Skill/ARCHIVE.md` 配色驗證紀錄。〔已上行 → `<Hub>/technotes/verification-testing.md` verification-157，2026-12-02〕
 
 ---
 
@@ -673,6 +673,6 @@ plugins: {
 ## 29. 第 9 份沉澱：文字數字綁 DATA＋敘事守門、教學型統計資料的量級、跨頁口徑對帳（2026-11-01）
 
 - **文字裡的數字一律綁 DATA**：題目／findings 的數字寫成 `<span data-v="key">`，由 `buildTextValues()` 從 DATA 計算後填入；再加「Narrative guard」——題目依賴的資料樣態（如「10 月 ROAS 最高」「p 在第 3–20 天 <0.05」）在重生資料後不成立時，console 印 `✗ Narrative guard`。效果：重跑生成器不會出現「文字與圖不一致」；`data-v` 空值也可機械檢查。第 10 份起建議沿用（實作見 `Dashboard/數位廣告投放_ROAS與AB測試分析_訓練儀表板教材.html` 的 `buildTextValues()`）。
-- **教學型 A/B 資料要先算量級再定基準**：要做出「早期顯著、終局 0.05<p<0.2」，每組約 2.1 萬訪客時基準轉換率需約 5% 以上；用常見的 2–3% 會讓終局 p>0.3，做不出「接近但未達」的教學點（`dev/Sprint_end_dashboard9_ad_roas.md` 偏離紀錄）。生成器內直接 assert 這些統計條件，而不是調完數字目測。
-- **跨頁口徑對帳要寫成 assertion**：A/B 原指標「首購結帳率」在 28 天產生 2,334 筆首購，超過同期任一個月的全站新客數——各頁單獨看都合理，跨頁一比就矛盾。修法是改指標口徑（結帳轉換率，新舊客皆算）並在生成器與 `assertConsistency()` 加「測試期轉換 ≤ 同期訂單（按天數折算）」。新份資料設計時，凡是「子集 ⊂ 全體」的關係（實驗流量 ⊂ 全站、通路 ⊂ 總和）都要有一條對帳 check。
+- **教學型 A/B 資料要先算量級再定基準**：要做出「早期顯著、終局 0.05<p<0.2」，每組約 2.1 萬訪客時基準轉換率需約 5% 以上；用常見的 2–3% 會讓終局 p>0.3，做不出「接近但未達」的教學點（`dev/Sprint_end_dashboard9_ad_roas.md` 偏離紀錄）。生成器內直接 assert 這些統計條件，而不是調完數字目測。〔已上行 → `<Hub>/technotes/synthetic-data.md` synthetic-data-003，2026-12-02〕
+- **跨頁口徑對帳要寫成 assertion**：A/B 原指標「首購結帳率」在 28 天產生 2,334 筆首購，超過同期任一個月的全站新客數——各頁單獨看都合理，跨頁一比就矛盾。修法是改指標口徑（結帳轉換率，新舊客皆算）並在生成器與 `assertConsistency()` 加「測試期轉換 ≤ 同期訂單（按天數折算）」。新份資料設計時，凡是「子集 ⊂ 全體」的關係（實驗流量 ⊂ 全站、通路 ⊂ 總和）都要有一條對帳 check。〔已上行 → `<Hub>/technotes/synthetic-data.md` synthetic-data-001 增量，2026-12-02〕
 - **Blake 裁定（2026-11-01）**：通路品牌色（如 YouTube 紅）與語意色「警示」重疊時維持品牌色；圖上標籤輕微壓線、仍可讀者不另調整。
