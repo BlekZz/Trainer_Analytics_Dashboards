@@ -676,3 +676,12 @@ plugins: {
 - **教學型 A/B 資料要先算量級再定基準**：要做出「早期顯著、終局 0.05<p<0.2」，每組約 2.1 萬訪客時基準轉換率需約 5% 以上；用常見的 2–3% 會讓終局 p>0.3，做不出「接近但未達」的教學點（`dev/Sprint_end_dashboard9_ad_roas.md` 偏離紀錄）。生成器內直接 assert 這些統計條件，而不是調完數字目測。〔已上行 → `<Hub>/technotes/synthetic-data.md` synthetic-data-003，2026-12-02〕
 - **跨頁口徑對帳要寫成 assertion**：A/B 原指標「首購結帳率」在 28 天產生 2,334 筆首購，超過同期任一個月的全站新客數——各頁單獨看都合理，跨頁一比就矛盾。修法是改指標口徑（結帳轉換率，新舊客皆算）並在生成器與 `assertConsistency()` 加「測試期轉換 ≤ 同期訂單（按天數折算）」。新份資料設計時，凡是「子集 ⊂ 全體」的關係（實驗流量 ⊂ 全站、通路 ⊂ 總和）都要有一條對帳 check。〔已上行 → `<Hub>/technotes/synthetic-data.md` synthetic-data-001 增量，2026-12-02〕
 - **Blake 裁定（2026-11-01）**：通路品牌色（如 YouTube 紅）與語意色「警示」重疊時維持品牌色；圖上標籤輕微壓線、仍可讀者不另調整。
+
+## 2026-12-24｜AC-01 的檢查數會高估，也會低估
+
+在 ff89dc1 用 Node VM 單獨執行 dev/script/audit-dashboards.mjs 第 266–310 行的斷言計數與回報邏輯，重現兩個相反案例。
+
+- 只有 `const labels = []; labels.push('x')`，沒有任何資料檢查，卻得到 assertN=1。估算會計入無關陣列的 push。
+- 以 `if (data !== 42) throw new Error('wrong')` 檢查資料，成功時印出標準的 1 checks 訊息。data=42 仍得到 assertN=0，因為語法估算為零時會蓋過正數回報。改成 43 則確實記錄 throw: wrong。
+
+排查時同時看 assertMode、assertN 與 fail。新增教材可沿用 Skill/module-A-data.md 第 138 行的 check helper，在可重建副本刻意改一個資料錨點，確認對應檢查會失敗，再還原驗證。此處僅重現計數邏輯，未驗整頁，亦未變更稽核程式。另見 Skill/module-E-checklist.md 第 108 行。
